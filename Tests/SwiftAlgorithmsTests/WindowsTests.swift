@@ -106,6 +106,23 @@ final class WindowsTests: XCTestCase {
     validator.validate("abcdefgh".windows(ofCount: 3), expectedCount: 6)
   }
 
+  func testWindowsOffsetBackwardBySmallerDistanceThanWindowSize() {
+    let windows = Array(0..<6).windows(ofCount: 3)
+    let third = windows.index(windows.startIndex, offsetBy: 3)
+
+    let first = windows.index(third, offsetBy: -2)
+    expectEqualSequences(windows[first], [1, 2, 3])
+    XCTAssertEqual(windows.distance(from: first, to: windows.endIndex), 3)
+
+    let limited = windows.index(
+      third, offsetBy: -2, limitedBy: windows.startIndex)
+    XCTAssertEqual(limited, first)
+    expectEqualSequences(windows[limited!], [1, 2, 3])
+
+    expectEqualSequences(
+      windows.reversed().dropFirst().dropFirst().first!, [1, 2, 3])
+  }
+
   func testWindowsLazy() {
     requireLazyCollection([0, 1, 2, 3].lazy.windows(ofCount: 2))
   }

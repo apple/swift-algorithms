@@ -306,7 +306,7 @@ extension WindowsOfCountCollection: Collection {
 
       return Index(
         lowerBound: lowerBound,
-        upperBound: base.index(i.lowerBound, offsetBy: -distance))
+        upperBound: base.index(i.upperBound, offsetBy: -distance))
     }
   }
 
