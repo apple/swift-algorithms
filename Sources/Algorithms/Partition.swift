@@ -339,42 +339,42 @@ extension Collection {
     // We will use this to partition the single array into two.
     var midPoint: Int = 0
 
-    let elements = try [Element](
+    let elements = try unsafe [Element](
       unsafeUninitializedCapacity: count,
       initializingWith: { buffer, initializedCount in
         // swift-format-ignore: NeverForceUnwrap
         // Non-empty check above.
         let bufferStart = buffer.baseAddress!
-        var lhs = bufferStart
-        var rhs = lhs + buffer.count
+        var lhs = unsafe bufferStart
+        var rhs = unsafe lhs + buffer.count
         do {
           for element in self {
             if try predicate(element) {
-              rhs -= 1
-              rhs.initialize(to: element)
+              unsafe rhs -= 1
+              unsafe rhs.initialize(to: element)
             } else {
-              lhs.initialize(to: element)
-              lhs += 1
+              unsafe lhs.initialize(to: element)
+              unsafe lhs += 1
             }
           }
 
           precondition(
-            lhs == rhs,
+            unsafe lhs == rhs,
             """
             Collection's `count` differed from the number of elements iterated.
             """
           )
 
-          let rhsIndex = rhs - bufferStart
-          buffer[rhsIndex...].reverse()
+          let rhsIndex = unsafe rhs - bufferStart
+          unsafe buffer[rhsIndex...].reverse()
           initializedCount = buffer.count
 
           midPoint = rhsIndex
         } catch {
-          let lhsCount = lhs - bufferStart
-          let rhsCount = (bufferStart + buffer.count) - rhs
-          bufferStart.deinitialize(count: lhsCount)
-          rhs.deinitialize(count: rhsCount)
+          let lhsCount = unsafe lhs - bufferStart
+          let rhsCount = unsafe (bufferStart + buffer.count) - rhs
+          unsafe bufferStart.deinitialize(count: lhsCount)
+          unsafe rhs.deinitialize(count: rhsCount)
           throw error
         }
       })
