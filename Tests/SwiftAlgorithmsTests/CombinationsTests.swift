@@ -74,6 +74,15 @@ final class CombinationsTests: XCTestCase {
     check(cHas: 15, combinationsOfLengths: ...3)
   }
 
+  func testCountWhenIntermediateProductOverflows() {
+    // n * (n - 1) overflows Int, but the number of pairs fits.
+    let n = 1 << (Int.bitWidth / 2)
+    let pairs = (0..<n).combinations(ofCount: 2)
+    let expected = (n / 2) * (n - 1)
+    XCTAssertEqual(pairs.count, expected)
+    XCTAssertEqual(pairs.underestimatedCount, expected)
+  }
+
   func testCombinations() {
     let c = "ABCD"
 
