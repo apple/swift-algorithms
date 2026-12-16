@@ -72,7 +72,12 @@ public struct CombinationsSequence<Base: Collection> {
       case n, 0: return 1
       case n...: return 0
       case (n / 2 + 1)...: return binomial(n: n, k: n - k)
-      default: return n * binomial(n: n - 1, k: k - 1) / k
+      default:
+        let previous = binomial(n: n - 1, k: k - 1)
+        let (product, overflow) = n.multipliedReportingOverflow(by: previous)
+        if !overflow { return product / k }
+        // The product can overflow even when the quotient fits in Int.
+        return k.dividingFullWidth(n.multipliedFullWidth(by: previous)).quotient
       }
     }
 
