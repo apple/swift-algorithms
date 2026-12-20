@@ -101,9 +101,8 @@ final class RandomSampleTests: XCTestCase {
     XCTAssertEqual(sample1c, sample2c)
   }
 
+  #if _pointerBitWidth(64)
   func testNextOffsetAtIntegerConversionBoundary() {
-    guard Int.bitWidth == 64 else { return }
-
     // Double(Int.max) rounds up to 2^63, which would trap on conversion to Int.
     // Replay the same draw with a weight small enough that log1p(-w) rounds to -w.
     var generator = SplitMix64(seed: 0)
@@ -112,6 +111,7 @@ final class RandomSampleTests: XCTestCase {
     let weight = -log(draw) / Double(Int.max)
     XCTAssertEqual(nextOffset(w: weight, using: &generator), Int.max)
   }
+  #endif
 
   func testRandomSampleRandomEdgeCasesInternal() {
     struct ZeroGenerator: RandomNumberGenerator {
