@@ -101,7 +101,7 @@ final class RandomSampleTests: XCTestCase {
     XCTAssertEqual(sample1c, sample2c)
   }
 
-  #if _pointerBitWidth(64)
+  #if _pointerBitWidth(_64)
   func testNextOffsetAtIntegerConversionBoundary() {
     // Double(Int.max) rounds up to 2^63, which would trap on conversion to Int.
     // Replay the same draw with a weight small enough that log1p(-w) rounds to -w.
