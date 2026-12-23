@@ -135,6 +135,75 @@ final class StridingTests: XCTestCase {
     XCTAssertEqual(i, b.endIndex)
   }
 
+  func testOffsetByOverflow() {
+    // Large stride with small offset.
+    let largeStride = [0, 1, 2, 3, 4].striding(by: .max)
+    XCTAssertNil(
+      largeStride.index(
+        largeStride.startIndex, offsetBy: 2, limitedBy: largeStride.endIndex))
+    XCTAssertNil(
+      largeStride.index(
+        largeStride.endIndex, offsetBy: -2, limitedBy: largeStride.startIndex))
+
+    // Normal stride with extreme offset on random-access and bidirectional bases.
+    let arrayStride = [0, 1, 2, 3, 4].striding(by: 3)
+    XCTAssertNil(
+      arrayStride.index(
+        arrayStride.startIndex, offsetBy: .max, limitedBy: arrayStride.endIndex)
+    )
+    XCTAssertNil(
+      arrayStride.index(
+        arrayStride.endIndex, offsetBy: -.max, limitedBy: arrayStride.startIndex
+      ))
+    XCTAssertNil(
+      arrayStride.index(
+        arrayStride.endIndex, offsetBy: .min, limitedBy: arrayStride.startIndex)
+    )
+    let second = arrayStride.index(after: arrayStride.startIndex)
+    XCTAssertNil(
+      arrayStride.index(
+        second, offsetBy: -.max, limitedBy: arrayStride.startIndex))
+
+    let stringStride = "abcdef".striding(by: 2)
+    XCTAssertNil(
+      stringStride.index(
+        stringStride.startIndex,
+        offsetBy: .max,
+        limitedBy: stringStride.endIndex))
+
+    // Exact offset to endIndex / startIndex when `count * stride > Int.max`.
+    let hugeRange = (0..<Int.max).striding(by: 2)
+    XCTAssertEqual(
+      hugeRange.index(hugeRange.startIndex, offsetBy: hugeRange.count),
+      hugeRange.endIndex)
+    XCTAssertEqual(
+      hugeRange.index(
+        hugeRange.startIndex,
+        offsetBy: hugeRange.count,
+        limitedBy: hugeRange.endIndex),
+      hugeRange.endIndex)
+    XCTAssertEqual(
+      hugeRange.index(hugeRange.endIndex, offsetBy: -hugeRange.count),
+      hugeRange.startIndex)
+    XCTAssertNil(
+      hugeRange.index(
+        hugeRange.startIndex,
+        offsetBy: hugeRange.count + 1,
+        limitedBy: hugeRange.endIndex))
+    XCTAssertNil(
+      hugeRange.index(
+        hugeRange.endIndex,
+        offsetBy: -(hugeRange.count + 1),
+        limitedBy: hugeRange.startIndex))
+    let hugeSecond = hugeRange.index(after: hugeRange.startIndex)
+    XCTAssertEqual(
+      hugeRange.index(
+        hugeSecond,
+        offsetBy: hugeRange.count - 1,
+        limitedBy: hugeRange.startIndex),
+      hugeRange.endIndex)
+  }
+
   func testLazy() {
     requireLazySequence(AnySequence(0..<100).lazy.striding(by: 3))
     requireLazySequence((0..<100).lazy.striding(by: 3))
