@@ -185,6 +185,12 @@ extension StridingCollection: Collection {
   ) -> Index? {
     guard n != 0 else { return i }
     guard limit != i else { return nil }
+    guard n != Int.min else {
+      precondition(
+        limit <= i,
+        "The distance \(n) is not valid for this collection")
+      return nil
+    }
 
     return n > 0
       ? offsetForward(i, offsetBy: n, limitedBy: limit)
@@ -197,26 +203,29 @@ extension StridingCollection: Collection {
     offsetBy n: Int,
     limitedBy limit: Index
   ) -> Index? {
+    let (baseOffset, overflow) = n.multipliedReportingOverflow(by: stride)
     if limit < i {
-      guard
+      if !overflow,
         let idx = base.index(
           i.base,
-          offsetBy: n * stride,
+          offsetBy: baseOffset,
           limitedBy: base.endIndex
         )
-      else {
-        assert(distance(from: i, to: endIndex) == n, "Advancing past end index")
-        return endIndex
+      {
+        return Index(idx)
       }
-      return Index(idx)
-    } else if let idx = base.index(
-      i.base,
-      offsetBy: n * stride,
-      limitedBy: limit.base
-    ) {
+      assert(distance(from: i, to: endIndex) == n, "Advancing past end index")
+      return endIndex
+    } else if !overflow,
+      let idx = base.index(
+        i.base,
+        offsetBy: baseOffset,
+        limitedBy: limit.base
+      )
+    {
       return Index(idx)
     } else {
-      return distance(from: i, to: limit) == n
+      return limit == endIndex && distance(from: i, to: limit) == n
         ? endIndex
         : nil
     }
@@ -233,9 +242,16 @@ extension StridingCollection: Collection {
     // https://github.com/apple/swift-algorithms/issues/146
     let distance: Int
     if i == endIndex {
-      distance = -((base.count - 1) % stride + 1) + (n - 1) * -stride
+      let (step, mulOverflow) = (n - 1).multipliedReportingOverflow(by: stride)
+      if mulOverflow { return nil }
+      let firstStep = (base.count - 1) % stride + 1
+      let (total, addOverflow) = firstStep.addingReportingOverflow(step)
+      if addOverflow { return nil }
+      distance = -total
     } else {
-      distance = n * -stride
+      let (total, mulOverflow) = n.multipliedReportingOverflow(by: stride)
+      if mulOverflow { return nil }
+      distance = -total
     }
     return base.index(
       i.base,
